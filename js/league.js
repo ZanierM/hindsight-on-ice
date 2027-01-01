@@ -9,7 +9,7 @@ export function load(j) {
     L.p.set(p.id, p);
   }
   for (const t of j.teams) L.t.set(t.id, { ...t, f: t.f.map(l => l.map(i => L.p.get(i))), d: t.d.map(l => l.map(i => L.p.get(i))), g: t.g.map(i => L.p.get(i)) });
-  return L;
+  L.original=[...L.p.values()]; L.office=j.office; return L;
 }
 /* who goes out when somebody's in the box */
 export function special(T) {

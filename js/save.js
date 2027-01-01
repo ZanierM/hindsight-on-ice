@@ -41,7 +41,7 @@ export async function get(k) {
   return mem[k];
 }
 const wrong = o => !o || o.v !== 1 || !o.me || !(o.day >= 0) || !Array.isArray(o.res) || !o.lines?.f || !o.st;
-const card = o => ({ cid: o.cid, at: o.at, day: o.day, me: o.me, rec: o.rec, over: o.over || 0, cup: o.cup ? 1 : 0 });
+const card = o => ({ year:o.gm?.year||2026,summer:o.gm?.summer||'',cid: o.cid, at: o.at, day: o.day, me: o.me, rec: o.rec, over: o.over || 0, cup: o.cup ? 1 : 0 });
 let chain = Promise.resolve();
 /* written from a copy, so you can carry on while it happens */
 export function save(s) {

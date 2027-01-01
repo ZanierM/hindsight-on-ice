@@ -1,3 +1,19 @@
+import * as O from './office.js'
+let base
+export function calendar(offset){
+ if(!base)base=D.g
+ const g=base.map(x=>x.slice())
+ if(offset){
+ const r=rng(offset*193)
+ for(const x of g)if(offset%2)[x[1],x[2]]=[x[2],x[1]]
+ const days=[...new Set(g.map(x=>x[0]))]
+ const map={}
+ for(let i=0;i<days.length;i+=4){const a=days.slice(i,i+4),b=a.slice();for(const d of a)map[d]=b.splice(Math.floor(r()*b.length),1)[0]}
+ for(const x of g)x[0]=map[x[0]]
+ g.sort((a,b)=>a[0]-b[0])
+ }
+ book({...D,g});squads.clear()
+}
 // A season. Thirty-two clubs, eighty-four games each, and then the part everybody remembers
 import { newGame, finish, rng, clamp, TAC } from './rink.js';
 import { L, special } from './league.js';
@@ -8,17 +24,18 @@ export const SK = ['gp', 'g', 'a', 'pm', 'sog', 'hit', 'blk', 'pim', 'ppg', 'toi
   TM = ['gp', 'gf', 'ga', 'sf', 'sa', 'xgf', 'xga', 'ppg', 'ppa', 'hit'];
 export const book = j => ((D = j), (D.by = D.g.reduce((m, x, i) => ((m[x[0]] ||= []).push(i), m), {})), (D.end = Math.max(...D.g.map(x => x[0]))), D);
 export const sched = () => D;
-export const date = d => new Date(Date.UTC(2026, 8, 29 + d)),
+export const date = d => new Date(Date.UTC(G.s?.gm?.year||2026, 8, 29 + d)),
   said = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => date(d).toLocaleDateString('en-GB', { ...o, timeZone: 'UTC' });
 const P = id => L.p.get(id),
   squads = new Map();
-export const squad = t => squads.get(t) || (squads.set(t, [...L.p.values()].filter(p => p.team === t)), squads.get(t));
+export const squad = t => G.s?.gm ? O.club(t) : squads.get(t) || (squads.set(t, [...L.p.values()].filter(p => p.team === t)), squads.get(t));
 const isF = p => p.pos !== 'D' && p.pos !== 'G';
 export const grp = p => (p.pos === 'G' ? 'G' : p.pos === 'D' ? 'D' : 'F');
 
 // ---------- starting
 /* from: 'now' takes over where the real season has got to, 'open' goes back to opening night with nothing on the board */
 export function begin(me, from, seed = (Math.random() * 2 ** 31) | 0) {
+  G.s=null; O.reset();
   const now = from === 'now',
     S = { v: 1, me, from, seed, day: now ? D.now : 0, res: D.g.map(x => (now && x.length > 3 ? [x[3], x[4], x[5]] : 0)), st: {}, go: {}, tm: {}, ps: {}, pg: {}, inj: {}, tired: {}, wear: {}, tog: {}, tac: { ...TAC }, auto: { g: 1, sp: 1 }, mine: {}, news: [], cup: null, over: 0 };
   if (now) {
@@ -39,7 +56,7 @@ export function begin(me, from, seed = (Math.random() * 2 ** 31) | 0) {
   S.lines = { f: T.f.map(l => l.map(p => p.id)), d: T.d.map(l => l.map(p => p.id)), g: T.g.map(p => p.id), pp: null, pk: null };
   if (!now) S.lines = ids(ideal(me));
   if (now) for (const u of units(S.lines)) S.tog[key(u)] = 10;
-  patch(S.lines, me, []);
+  O.open();
   return S;
 }
 const ids = l => ({ f: l.f.map(x => x.map(p => p.id)), d: l.d.map(x => x.map(p => p.id)), g: l.g.map(p => p.id), pp: null, pk: null });
@@ -52,10 +69,15 @@ export const out = (id, d = G.s.day) => {
   const i = G.s.inj[id];
   return i && i.d > d ? i : null;
 };
-const fitG = t => squad(t).filter(p => p.pos === 'G' && !out(p.id)).sort((a, b) => b.ov - a.ov || (b.gp || 0) - (a.gp || 0));
+export const available=t=>G.s?.gm?O.active(t):squad(t);
+const fitG = t => available(t).filter(p => p.pos === 'G' && !out(p.id)).sort((a, b) => b.ov - a.ov || (b.gp || 0) - (a.gp || 0));
 const slotOf = p => (p.pos === 'C' ? 1 : p.pos === 'R' ? 2 : 0);
 /* anybody else's bench. Their usual lines, holes filled from below, and the best of the rest brought back when they're fit */
 function ideal(t) {
+  if(G.s?.gm){
+    const a=available(t).sort(O.by),pick=(k,n,size)=>{let b=a.filter(p=>grp(p)===k);return Array.from({length:n},()=>b.splice(0,size).sort((x,y)=>slotOf(x)-slotOf(y)))}
+    return {f:pick('F',4,3),d:pick('D',3,2),g:fitG(t).slice(0,2)}
+  }
   const T = L.t.get(t),
     un = p => !p || out(p.id),
     f = T.f.map(l => [...l]),
@@ -110,8 +132,8 @@ export function patch(l, t, notes) {
   for (const [g, kind] of [[l.f, 'F'], [l.d, 'D']])
     g.forEach(u =>
       u.forEach((id, j) => {
-        if (id && P(id)?.team === t && !out(id)) return;
-        const s = squad(t).filter(p => grp(p) === kind && !inn.has(p.id) && !out(p.id)).sort((a, b) => b.ov - a.ov),
+        if (id && available(t).includes(P(id)) && !out(id)) return;
+        const s = available(t).filter(p => grp(p) === kind && !inn.has(p.id) && !out(p.id)).sort((a, b) => b.ov - a.ov),
           c = s.find(q => kind === 'F' && slotOf(q) === j && q.ov > s[0].ov - 6) || s[0];
         if (!c) return;
         inn.delete(id);
@@ -257,6 +279,10 @@ export function side(t, d) {
     l = best(t);
     gi = starter(t, l.g, d);
   }
+  if(S.gm&&S.cup){
+    const dressed=[...l.f.flat(),...l.d.flat(),...l.g].map(P)
+    if(dressed.length!==20||new Set(dressed).size!==20||O.cost(t,dressed)>O.max)throw Error('Invalid playoff lineup for '+t)
+  }
   const g = l.g[gi],
     b = l.g[1 - gi],
     X = dress(l, g, mine),
@@ -377,6 +403,7 @@ export function sleep(auto) {
   const S = G.s;
   S.day++;
   night(auto);
+  if(S.gm) O.daily();
   if (S.cup) cupNight();
   else if (S.day > D.end) draw();
   const n = [];
