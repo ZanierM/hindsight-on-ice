@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hindsight on ice</title>
+<meta name="description" content="Everyone's a great coach afterwards.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="On ice">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+/* An iPhone's Home Screen icon keeps the page's own address, and the password travels on the end of it. A manifest would replace that address. */
+if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="manifest.webmanifest">');
+</script>
+<link rel="stylesheet" href="font/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="app"><p class="wait">Sharpening the skates…</p></main>
+<div id="roll" hidden></div>
+<dialog id="who"></dialog>
+<div id="say" role="status" hidden></div>
+<div id="live" class="vh" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
