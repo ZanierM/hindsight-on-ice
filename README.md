@@ -1,10 +1,12 @@
-# Hindsight on ice
+# The Last Change
 
 A hockey coaching game. Everyone's a great coach afterwards.
 
 **Play it:** https://zanierm.github.io/hindsight-on-ice/
 
 You take over an NHL bench on opening night, or on 29 December with the season half gone. You move the magnets, pick the tactics and watch the game on a coach's whiteboard, with your side as Os and theirs as Xs. All 32 clubs play their whole schedule in the same engine as you, and then there are the playoffs.
+
+As general manager you can trade, draft, negotiate contracts and carry on into the next season. Visit the desk for letters, dressing-room promises and Nish’s replays with the assistant in charge.
 
 ## It's private
 
