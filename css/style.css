@@ -214,3 +214,31 @@ td .chip { margin: -2px 0; }
 .gate { min-height: 70dvh; align-content: center; max-width: 420px; margin: 0 auto; }
 .gate input { font: 500 18px/1.2 Barlow, sans-serif; min-height: 52px; border: 0; border-radius: 6px; padding: 0 14px; width: 100%; color: #14171b; background: #fff; }
 .gate input:focus-visible { outline: 3px solid #ffd83d; outline-offset: 2px; }
+.office {max-width:800px;margin:auto}
+.office meter{width:100%;height:18px;accent-color:#92e7cf}
+.office section{padding:14px;background:#09101b70;border-radius:10px;margin:12px 0}
+.office button:not([data-p]),.office select,.office input{border:1px solid var(--line);border-radius:6px;background:#ffffff0d;padding:8px;color:inherit;font:600 16px Barlow,sans-serif;max-width:100%;min-height:44px}
+.office option{background:#112138}
+.office button:active{background:#ffffff30}
+.gmnav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.contract{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;border-top:1px solid var(--line);padding:7px 0;font-variant-numeric:tabular-nums}
+.contract small{display:block;color:var(--soft);font-size:13px}
+.contract [data-p]{text-align:left;padding:0;line-height:1.15;min-height:30px;overflow-wrap:anywhere}
+@media(max-width:420px){nav button{font-size:13px;padding:0}.office section{padding:10px}.office .contract button{font-size:14px}.contract{font-size:14px;gap:5px}}
+.office label{display:block;color:var(--soft);margin:8px 0}
+.office select,.office input{display:block;width:100%;margin:4px 0;color:white}
+.office details summary{padding:12px 0;cursor:pointer}
+.office details>div{padding:5px;border-bottom:1px solid var(--line)}
+@media(min-width:680px){.gmcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+.page.office{gap:12px;grid-template-columns:minmax(0,1fr)}
+.office .contract{grid-template-columns:minmax(0,1fr) auto minmax(0,max-content)}
+.office .contract button{overflow-wrap:anywhere}
+.office .contract [data-p]{min-height:40px}
+.office .gmnav{margin:0}
+.office section{margin:0}
+.office .contract [data-gm]{max-width:104px}
+.office meter{display:block;margin:4px 0 10px}
+.office .gmnav button[aria-pressed=true]{color:#092335;background:#d8f2ed}
+.office section>button+button{margin-top:6px}
+.office section>p:last-child{margin:0}
+@media(max-width:480px){.office .top h1{font-size:28px}.office .contract [data-gm]{max-width:78px}.office .gmnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.office .gmnav button{font-size:14px}}
