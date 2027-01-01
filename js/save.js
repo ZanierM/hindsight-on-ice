@@ -76,10 +76,10 @@ export async function load(c) {
   return o;
 }
 /* a copy for your own files, and back again */
-export const text = async c => JSON.stringify({ game: 'Hindsight on ice', season: await load(c) });
+export const text = async c => JSON.stringify({ game: 'The Last Change', season: await load(c) });
 export function read(t) {
   const o = JSON.parse(t);
-  if (o.game !== 'Hindsight on ice' || wrong(o.season)) throw new Error('not ours');
+  if (!['The Last Change', 'Hindsight on ice'].includes(o.game) || wrong(o.season)) throw new Error('not ours');
   return o.season;
 }
 export const del = async k => {

@@ -17,7 +17,7 @@ export function office(){
  </section><div class="gmnav">${(m.summer==='Draft'?['Draft','History']:m.summer?['Contracts','Free agents','History','Ledger']:['Squad','Farm','Trades','Contracts','Staff','Ledger','History']).map(k=>`<button aria-pressed="${k===tab}" data-gm="tab:${k}">${k}</button>`).join('')}</div>`
  const list=(title,q,f)=>`<section><h2>${title}</h2>${q.sort(by).map(f).join('')||'Nobody.'}</section>`
  if(m.summer)h=h.slice(0,h.indexOf('<section>'))+(m.summer==='Market'?`<section><h2>${money(C.commitment(t))} committed · ${club(t).length}/50</h2><p>Unsigned restricted players get a staff offer if there’s room. Staff fill gaps and meet the floor. Unrestricted players can leave.</p>${btn('next','Finish business and start the season')}</section>`:'')+h.slice(h.indexOf('<div class="gmnav">'))
- if(s.over&&!m.summer)h+=btn('summer',m.manager?'Let staff run the summer':'Go to the draft')
+ if(s.over&&!m.summer)h+='<section><h2>Next job · '+(s.desk.choice||t)+'</h2><button data-desk="tab:Board">Review job offers</button><p>Starting the summer confirms the job.</p></section>'+btn('summer',m.manager?'Let staff run the summer':'Go to the draft')
  h+=extra(tab)
  if(tab==='Squad')h+=list('With the club',a,p=>row(p,m.waivers.includes(p.id)?'Pending':btn('move:'+p.id,exempt(p)?'Send down':'Waive')))+list('Injured reserve',i,p=>row(p,'',Z.said(s.inj[p.id].d)))
  if(tab==='Farm'){
@@ -83,7 +83,7 @@ function extra(tab){
  if(tab==='History'&&m.history.length){
  const best=key=>m.history.reduce((a,b)=>a[key]>b[key]?a:b),pts=best('pts'),goals=best('goals')
  const records=m.history.flatMap(y=>y.table.map(x=>[x[0],x[4],y.year])).sort((a,b)=>b[1]-a[1]),record=records[0]
- const high=`<section><h2>Since you took over</h2><p>Most points · ${esc(pts.top)}, ${pts.pts} (${pts.year}–${pts.year+1})<br>Most goals · ${esc(goals.scorer)}, ${goals.goals} (${goals.year}–${goals.year+1})</p>${record?'<p>Best regular season · '+record[0]+' with '+record[1]+' points in '+record[2]+'–'+(record[2]+1)+'</p>':''}<p>Your Cups · ${m.history.filter(y=>y.cup===t).length}</p></section>`
+ const high=`<section><h2>Since you took over</h2><p>Most points · ${esc(pts.top)}, ${pts.pts} (${pts.year}–${pts.year+1})<br>Most goals · ${esc(goals.scorer)}, ${goals.goals} (${goals.year}–${goals.year+1})</p>${record?'<p>Best regular season · '+record[0]+' with '+record[1]+' points in '+record[2]+'–'+(record[2]+1)+'</p>':''}<p>Your Cups · ${m.people.career.filter(y=>y.cup).length}</p></section>`
  return high+m.history.map(y=>`<section><h2>${y.year}–${y.year+1} · ${y.cup} win the Cup</h2><p>Points · ${esc(y.top)} ${y.pts}<br>Goals · ${esc(y.scorer)} ${y.goals}</p>
  <details><summary>Standings</summary>${y.table.slice().sort((a,b)=>b[4]-a[4]).map(x=>`<div>${x[0]} · ${x.slice(1,4).join('–')} · ${x[4]} pts</div>`).join('')}</details>
  <details><summary>Draft history</summary>${y.draft.map(([u,n,k,pos],i)=>`<div>${i+1}. ${u} · ${esc(n)} · ${pos} (${k})</div>`).join('')}</details>

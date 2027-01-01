@@ -1,3 +1,4 @@
+import * as People from './people.js'
 import * as O from './office.js'
 let base
 export function calendar(offset){
@@ -257,7 +258,7 @@ function dress(l, g, mine) {
     f = (id, up = 0) => {
       if (c.has(id)) return c.get(id);
       const p = P(id),
-        m = up - legs(id),
+        m = up - legs(id) + (G.s.gm?.people ? (People.trust(id)-50)/30 : 0),
         q = { ...p };
       if (m) for (const k of KEYS) q[k] = p[k] + m;
       c.set(id, q);
@@ -267,10 +268,10 @@ function dress(l, g, mine) {
   const k = u => (mine ? (knit(u) - 7) * 0.22 : 0);
   return { f: l.f.map(u => u.map(i => f(i, k(u)))), d: l.d.map(u => u.map(i => f(i, k(u)))), g: f(g), at: f };
 }
-export function side(t, d) {
+export function side(t, d, assistant=false) {
   const S = G.s,
     T = L.t.get(t),
-    mine = t === S.me;
+    mine = t === S.me && !assistant;
   let l, gi;
   if (mine) {
     l = S.lines;
@@ -314,8 +315,12 @@ export function next(d = G.s.day) {
 export const setUp = (g, live) => {
   const S = G.s,
     A = [side(g.h, S.day), side(g.a, S.day)];
+  const seed=(S.seed + (g.i + 1) * 7919 + S.day * 104729) | 0
+  const comparison=S.desk&&[g.h,g.a].includes(S.me)?People.prepare(g,A,seed):null
   if (live) for (const x of A) if (x.id === S.me) x.mine = 1;
-  return newGame(...A, (S.seed + (g.i + 1) * 7919 + S.day * 104729) | 0, { cup: !!S.cup });
+  const game=newGame(...A,seed,{cup:!!S.cup})
+  if(comparison)game.comparison=comparison
+  return game
 };
 const LONG = [[0.4, 2, 7], [0.3, 7, 18], [0.18, 18, 45], [0.12, 45, 130]],
   HIT = ['Upper body', 'Lower body', 'Shoulder', 'Knee', 'Head', 'Back', 'Wrist'],
@@ -329,6 +334,7 @@ export function enter(g, M) {
     st = S.cup ? S.ps : S.st,
     go = S.cup ? S.pg : S.go,
     r = rng(S.seed ^ (g.i * 31 + S.day * 977 + 5));
+  if(M.comparison)People.after(M)
   for (const [id, x] of M.st) {
     if (!x.toi) continue;
     const a = (st[id] ||= SK.map(() => 0)),
@@ -413,11 +419,11 @@ export function sleep(auto) {
 
 // ---------- the table
 /* gp w l ot, regulation wins, regulation and overtime wins, goals for and against, last ten, points */
-export function table() {
+export function table(results=G.s.res) {
   const S = G.s,
     m = new Map(D.t.map(t => [t, { t, gp: 0, w: 0, l: 0, o: 0, rw: 0, row: 0, gf: 0, ga: 0, f: [] }]));
   D.g.forEach((g, i) => {
-    const r = S.res[i];
+    const r = results[i];
     if (!r) return;
     const A = m.get(D.t[g[1]]),
       H = m.get(D.t[g[2]]);
@@ -502,7 +508,7 @@ function cupNight() {
     l = live();
   if (!l.every(won)) return;
   if (C.r === 3) {
-    S.over = won(l[0]);
+    S.over = won(l[0]);if(S.desk)People.review();
     return;
   }
   const n = [];

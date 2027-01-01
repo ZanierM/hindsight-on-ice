@@ -15,7 +15,7 @@ const T = t => L.t.get(t),
   svp = a => (a[4] ? (1 - a[5] / a[4]).toFixed(3).replace(/^0/, '') : '–'),
   gaa = a => (a[7] ? ((a[5] * 3600) / a[7]).toFixed(2) : '–');
 export const nav = pg =>
-  `<nav aria-label="Pages">${[['today', 'Today'], ['bench', 'Lines'], ['tactics', 'Tactics'], ['league', 'League'], ['stats', 'Players'],['office','GM']].map(([k, n]) => `<button data-go="${k}" ${pg === k ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>`;
+  `<nav aria-label="Pages">${[['today', 'Today'], ['desk','Desk'], ['bench', 'Lines'], ['tactics', 'Tactics'], ['league', 'League'], ['stats', 'Players'],['office','GM']].map(([k, n]) => `<button data-go="${k}" ${pg === k ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>`;
 
 // ---------- today
 const how = t => {

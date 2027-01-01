@@ -1,3 +1,4 @@
+import * as People from './people.js'
 import * as Z from './season.js'
 import {M,S,all,club,group,active,by,cost,age,minimum,max,min,teams,P,dead,log,recruit,add,balance,legal} from './office.js'
 import {rng,clamp,TAC} from './rink.js'
@@ -12,6 +13,7 @@ export function picks(t){
 export function summer(){
  const s=S(),m=M(),r=rng(s.seed+876)
  if(!s.over||m.summer)return
+ People.review();People.changeJob()
  const order=[...Z.table().values()].sort(Z.above).reverse().map(x=>x.t)
  const round=t=>s.cup.s.filter(l=>l.some(x=>x.a===t||x.b===t)).length+(t===s.over?1:0)
  order.sort((a,b)=>round(a)-round(b))
@@ -23,7 +25,7 @@ export function summer(){
  m.queue=Array.from({length:7},(_,i)=>(i?order:first).map(t=>[m.year+1,i+1,t].join('-'))).flat()
  m.pool=Array.from({length:245},(_,j)=>{
  const k=r()<.1?'G':r()<.35?'D':'F',v=Math.round(25+28*Math.exp(-j/39)+10*r()),p=recruit(k,r,v,true)
- p.ceiling=Math.round(clamp(v+7+21*r(),35,92));p.scout=Math.round(p.ceiling+(r()-.5)*22);p.grade=Math.round(p.ov+(r()-.5)*10)
+ p.ceiling=Math.round(clamp(v+7+21*r(),35,92));p.scout=Math.round(p.ceiling+(r()-.5)*((m.people.staff[2]||0)>=30?12:22));p.grade=Math.round(p.ov+(r()-.5)*10)
  return p}).sort((a,b)=>b.grade+b.scout-a.grade-a.scout)
  const points=Object.entries(s.st).sort(([,a],[,b])=>b[1]+b[2]-a[1]-a[2])[0]
  const goals=Object.entries(s.st).sort(([,a],[,b])=>b[1]-a[1])[0]
@@ -116,6 +118,6 @@ export function finishSummer(){
  delete m.negotiate;delete m.sheet;m.summer=null;m.tab='Squad';delete m.swap;delete m.claim;m.wire=[];m.waivers=[];m.offers=[]
  const fresh={v:1,cid:s.cid,me:s.me,gm:m,seed:(s.seed+72437)|0,from:'open',day:0,res:s.res.map(()=>0),st:{},go:{},tm:{},ps:{},pg:{},inj:{},tired:{},wear:{},tog:{},tac:s.tac,auto:{g:1,sp:1},mine:{},news:[],cup:null,over:0}
  Z.G.s=fresh;L.p=new Map(all().map(p=>[p.id,p]));Z.calendar(m.year-2026)
- fresh.lines=Z.best(s.me)
+ fresh.lines=Z.best(s.me);People.init()
  return 'Opening night'
 }

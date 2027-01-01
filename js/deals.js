@@ -1,3 +1,4 @@
+import * as People from './people.js'
 import * as O from './office.js'
 import * as Z from './season.js'
 import * as C from './career.js'
@@ -56,7 +57,7 @@ export function approach(){
  if(trade(d,true))continue
  if(m.manager){
  if(price(t,q,null,0,table)>price(t,p,null,0,table)*1.09){trade(d);break}
- }else{m.offers.push(d);break}
+ }else{m.offers.push(d);if(M().people.staff[4]>=30)People.post('Big Sheila','Trade call',u+' have offered '+q.name+' for '+p.name+'. Have a look in GM.');break}
  }}
 O.register(approach)
 export function compensation(v,n){
@@ -67,6 +68,7 @@ export function compensation(v,n){
 export function offer(p,v,n,arb=false){
  const t=S().me,m=M(),own=p.team===t,extension=!m.summer
  if(!Number.isInteger(n)||n<1||n>(own?7:6)||!Number.isFinite(v)||v<minimum()||v>max*.2)return 'Check the pay and the term.'
+ if(own&&!arb&&People.trust(p.id)<30)return 'He remembers the promise. He won’t sign with you.'
  if(extension){
  if(!own||p.end!==m.year+1||p.ext)return 'He isn’t due a deal.'
  const booked=dead(t).filter(x=>x[2]>m.year+1).reduce((n,x)=>n+x[1],0)+active(t).reduce((x,q)=>x+(q.ext?.[0]??(q.end>m.year+1?q.cap:0)),0)

@@ -1,3 +1,5 @@
+import * as Desk from './desk.js'
+import * as People from './people.js'
 import * as O from './office.js'
 import {office,action} from './front.js'
 import { L, load, side } from './league.js';
@@ -49,7 +51,7 @@ async function home() {
 function draw() {
   const t = L.t.get(P.me);
   tint(t);
-  app.innerHTML = `<div class="pick"><h1>Hindsight on ice</h1>${A.list.length ? `<section><h2>Carry on</h2><ul class="saves">${A.list.map((c, i) => `<li><button data-open="${i}" style="--c:#${L.t.get(c.me).col[0]}"><b>${esc(L.t.get(c.me).name)}</b><small>${c.year||2026}–${(c.year||2026)+1} · ${c.summer || (c.over ? 'Season over' : Z.said(c.day))}${c.rec ? `, ${c.rec.join('–')}` : ''}</small></button><button data-bin="${i}" aria-label="Throw away ${esc(L.t.get(c.me).name)}">${A.sure === i ? 'Sure?' : 'Bin'}</button>${H.give ? `<button data-copy="${i}" aria-label="Save a copy of ${esc(L.t.get(c.me).name)} to your files">Copy</button>` : ''}</li>`).join('')}</ul></section>` : ''}<section><h2>${A.list.length ? 'Start another' : 'Whose bench?'}</h2>${clubs([])}<p class="chosen"><b>${esc(t.name)}</b> ${t.rec.join('–')} on 29 December</p><div class="seg" role="group" aria-label="When to start">${[['now', 'Take over today'], ['open', 'From opening night']].map(([k, n]) => `<button data-from="${k}" aria-pressed="${P.from === k}">${n}</button>`).join('')}</div><p class="key">${P.from === 'now' ? 'The real table, results and injuries as of 29 December 2026, and the rest of the season to play.' : 'Back to 29 September with nothing on the board. Same squads as now, everybody fit.'}</p><button class="go" data-begin>Get behind the bench</button></section><div class="acts small"><button data-watch>Just watch one game</button>${H.give ? '<button data-upload>Open a saved copy</button>' : ''}</div><p class="key" id="air"></p>${credit}</div>`;
+  app.innerHTML = `<div class="pick"><h1>The Last Change</h1>${A.list.length ? `<section><h2>Carry on</h2><ul class="saves">${A.list.map((c, i) => `<li><button data-open="${i}" style="--c:#${L.t.get(c.me).col[0]}"><b>${esc(L.t.get(c.me).name)}</b><small>${c.year||2026}–${(c.year||2026)+1} · ${c.summer || (c.over ? 'Season over' : Z.said(c.day))}${c.rec ? `, ${c.rec.join('–')}` : ''}</small></button><button data-bin="${i}" aria-label="Throw away ${esc(L.t.get(c.me).name)}">${A.sure === i ? 'Sure?' : 'Bin'}</button>${H.give ? `<button data-copy="${i}" aria-label="Save a copy of ${esc(L.t.get(c.me).name)} to your files">Copy</button>` : ''}</li>`).join('')}</ul></section>` : ''}<section><h2>${A.list.length ? 'Start another' : 'Whose bench?'}</h2>${clubs([])}<p class="chosen"><b>${esc(t.name)}</b> ${t.rec.join('–')} on 29 December</p><div class="seg" role="group" aria-label="When to start">${[['now', 'Take over today'], ['open', 'From opening night']].map(([k, n]) => `<button data-from="${k}" aria-pressed="${P.from === k}">${n}</button>`).join('')}</div><p class="key">${P.from === 'now' ? 'The real table, results and injuries as of 29 December 2026, and the rest of the season to play.' : 'Back to 29 September with nothing on the board. Same squads as now, everybody fit.'}</p><button class="go" data-begin>Get behind the bench</button></section><div class="acts small"><button data-watch>Just watch one game</button>${H.give ? '<button data-upload>Open a saved copy</button>' : ''}</div><p class="key" id="air"></p>${credit}</div>`;
   H.sign(t => $('#air') && ($('#air').textContent = t));
 }
 function exhib() {
@@ -69,7 +71,7 @@ function go(pg = A.pg, top = true) {
   A.pg = pg;
   tint(L.t.get(s.me));
   const y = scrollY;
-  app.innerHTML = `${s.gm?.summer?'<div class="acts"><button data-home>Save and close</button></div>':Q.nav(pg)}<div class="page ${pg}">${pg === 'bench' ? `<h1>Lines</h1><p class="key">Tap one magnet, then the one he’s swapping with. Lines get better the longer they stay together.</p>${Q.bench()}` : pg==='office'?office():Q[pg]()}</div>`;
+  app.innerHTML = `${s.gm?.summer?'<div class="acts"><button data-home>Save and close</button></div>':Q.nav(pg)}<div class="page ${pg}">${pg === 'bench' ? `<h1>Lines</h1><p class="key">Tap one magnet, then the one he’s swapping with. Lines get better the longer they stay together.</p>${Q.bench()}` : pg==='office'?office():pg==='desk'?Desk.view():(pg==='today'?Desk.strip():'')+Q[pg]()}</div>`;
   scrollTo(0, top ? 0 : y);
 }
 /* other people's games, until it's your turn again */
@@ -166,6 +168,7 @@ document.addEventListener('click', async e => {
   if (V.M) {
     const r = press(d);
     if (r === 'over') {
+      if(A.pg==='replay'){stop();V.M=null;return go('desk')}
       if (A.pg === 'watch') return stop(), (V.M = null), exhib();
       const M = V.M;
       stop();
@@ -186,12 +189,20 @@ document.addEventListener('click', async e => {
     if (k !== null) return toast(k), pane();
     return;
   }
+  if(d.desk){
+   if(d.desk.split(':')[0]==='film'){
+    const f=People.unpack(s.desk.runs.at(+(d.desk.split(':')[1]??-1)).film);A.pg='replay'
+    return start(People.replay(f),f.me,{out:'Back to Nish',keep})
+   }
+   Desk.handle(d.desk);K.save(s);return go('desk')
+  }
   if(d.gm){
    A.busy=true;let msg;try{msg=action(d.gm);toast(msg)}finally{A.busy=false}
    Q.clear();K.save(Z.G.s)
    if(msg==='Opening night')return roll()
    return go('office',/^(tab|talk|draft|skipDraft|summer|partner)/.test(d.gm))
   }
+  if(d.go==='desk')s.desk.tab='Desk'
   if ('calls' in d)s.gm.tab='Trades'
   if (d.go) return go(d.go);
   if (d.from) return (P.from = d.from), draw();
@@ -211,7 +222,7 @@ document.addEventListener('click', async e => {
   }
   if (d.copy) {
     const c = A.list[+d.copy];
-    return H.give(`Hindsight on ice ${c.me} ${Z.said(c.day, { day: 'numeric', month: 'short' })}.json`, await K.text(c)).catch?.(() => {});
+    return H.give(`The Last Change ${c.me} ${Z.said(c.day, { day: 'numeric', month: 'short' })}.json`, await K.text(c)).catch?.(() => {});
   }
   if ('upload' in d) {
     const i = Object.assign(document.createElement('input'), { type: 'file', accept: '.json,application/json' });
@@ -270,7 +281,7 @@ window.__hoi = { V, P, A, Z, start, nextGoal, skip, go, ctl };
 /* the squads are for one person's use, so there's a man on the door */
 const door = () =>
   new Promise(y => {
-    app.innerHTML = '<form class="pick gate"><h1>Hindsight on ice</h1><label for="pw">What’s the password?</label><input id="pw" autocomplete="current-password" autocapitalize="none" spellcheck="false"><button class="go">Let me in</button><p class="key" role="alert"></p></form>';
+    app.innerHTML = '<form class="pick gate"><h1>The Last Change</h1><label for="pw">What’s the password?</label><input id="pw" autocomplete="current-password" autocapitalize="none" spellcheck="false"><button class="go">Let me in</button><p class="key" role="alert"></p></form>';
     const f = $('.gate');
     f.onsubmit = async e => {
       e.preventDefault();

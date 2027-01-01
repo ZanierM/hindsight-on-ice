@@ -1,3 +1,4 @@
+import * as People from './people.js'
 import { L } from './league.js'
 import * as Z from './season.js'
 import {rng,TAC} from './rink.js'
@@ -20,7 +21,7 @@ export function open(){
  for(const p of all()){if(d.ext[p.id])p.ext=d.ext[p.id];if(d.missing.includes(p.id))p.estimate=1}
  }
  L.p=new Map(all().map(p=>[p.id,p]))
- Z.calendar(M().year-2026)
+ Z.calendar(M().year-2026);People.init()
  if(!M().summer){
  for(const p of all())if(injured(p))p.hurt=true
  for(const t of teams())if(!M().up[t])balance(t,true)
