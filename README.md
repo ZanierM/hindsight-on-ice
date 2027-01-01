@@ -39,6 +39,7 @@ It's plain JavaScript modules with nothing to install or bundle. Serve the folde
 ## Thanks
 
 - Statistics, squads and schedule: [Puck Nightly](https://pucknightly.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), turned into ratings here. Contracts: HockeySkytte's nhl_contracts (CC0).
+- Club marks from the [NHL team directory](https://www.nhl.com/info/teams/) belong to the NHL and its respective clubs.
 - Type: Barlow and Barlow Condensed (`font/OFL.txt`), Permanent Marker (`font/APACHE.txt`).
 
 It isn't connected to the NHL or any club or player.
