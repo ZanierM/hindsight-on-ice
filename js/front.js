@@ -1,3 +1,4 @@
+import {crest} from './crests.js'
 import * as O from './office.js'
 import * as Z from './season.js'
 import {esc} from './match.js'
@@ -7,7 +8,7 @@ export const btn=(key,label)=>`<button data-gm="${key}">${label}</button>`
 export const row=(p,buttons='',note='')=>`<div class="contract"><div><button data-p="${p.id}">${esc(p.name)}</button><small>${p.pos} · ${age(p)||'–'} yrs · ${p.ov} OVR ${note}</small></div><div>${p.estimate?'≈':''}${money(p.cap)}<small>${p.free?'Expired':p.end} · ${p.exp}</small></div>${buttons}</div>`
 export function office(){
  const m=M(),s=S(),t=s.me,a=active(t),i=ir(t),room=O.max-O.bill(t),tab=m.tab||'Squad'
- let h=`<header class="top"><div><h1>${t} · General manager</h1><p>${m.year}–${m.year+1} · ${s.over?'Summer':Z.said(s.day)}</p></div></header>
+ let h=`<header class="top">${crest(t)}<div><h1>${t} · General manager</h1><p>${m.year}–${m.year+1} · ${s.over?'Summer':Z.said(s.day)}</p></div></header>
  <section><h2>${money(Math.max(0,room))} to spend</h2><meter aria-label="Club payroll" min="0" max="${O.max}" value="${O.bill(t)}"></meter>
  <p>${money(O.bill(t))} payroll · ${money(O.min)} floor · ${money(O.max)} cap</p>
  <p>${a.length}/23 up · ${club(t).length}/50 contracts · ${i.length} injured</p>
@@ -46,7 +47,7 @@ const select=(id,title,values)=>`<label>${title}<select id="${id}">${values.map(
 function trades(){
  const m=M(),t=S().me,u=m.partner||O.teams().find(x=>x!==t)
  if(!O.deadline())return '<section>The deadline was 1 March. The fax machine is having a lie down.</section>'
- const side=(x,k)=>`<section><h2>${x} send</h2>${select(k,'Player',[['','Nobody'],...D.movable(x).sort(by).map(p=>[p.id,`${p.pos} · ${p.name} · ${p.ov} · ${money(p.cap)} to ${p.end}`])])}
+ const side=(x,k)=>`<section><h2>${crest(x)}${x} send</h2>${select(k,'Player',[['','Nobody'],...D.movable(x).sort(by).map(p=>[p.id,`${p.pos} · ${p.name} · ${p.ov} · ${money(p.cap)} to ${p.end}`])])}
  ${select(k+'R','Salary kept',[[0,'None'],[.25,'25%'],[.5,'50%']])}
  ${select(k+'P','Draft pick',[['','None'],...C.picks(x).map(p=>[p,p])])}</section>`
  const f=m.offers[0]

@@ -1,3 +1,4 @@
+import {crest} from './crests.js'
 import * as Desk from './desk.js'
 import * as People from './people.js'
 import * as O from './office.js'
@@ -27,8 +28,8 @@ const P = { me: rest.me || 'TOR', op: rest.op || 'MTL', w: 'me', from: 'now' },
   A = { pg: 'home', busy: false, halt: false, g: null, list: [] };
 V.sp = rest.sp || 4;
 const tint = t => document.documentElement.style.setProperty('--club', '#' + t.col[0]);
-const clubs = off => `<div class="clubs" role="group" aria-label="Clubs">${[...L.t.values()].sort((x, y) => x.name.localeCompare(y.name)).map(t => `<button data-c="${t.id}" title="${esc(t.name)}" aria-label="${esc(t.name)}" aria-pressed="${t.id === P.me}" style="--c:#${t.col[0]};--k:#${t.col[1]}" ${off.includes(t.id) ? 'disabled' : ''}>${t.id}</button>`).join('')}</div>`,
-  credit = `<p class="key">Statistics, squads and schedule: <a href="https://pucknightly.com" target="_blank" rel="noopener">Puck Nightly</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, turned into ratings here. Contracts: HockeySkytte, CC0. Not connected with the NHL or its clubs.</p>`,
+const clubs = off => `<div class="clubs" role="group" aria-label="Clubs">${[...L.t.values()].sort((x, y) => x.name.localeCompare(y.name)).map(t => `<button data-c="${t.id}" title="${esc(t.name)}" aria-label="${esc(t.name)}" aria-pressed="${t.id === P.me}" style="--c:#${t.col[0]};--k:#${t.col[1]}" ${off.includes(t.id) ? 'disabled' : ''}>${crest(t.id)}<span>${t.id}</span></button>`).join('')}</div>`,
+  credit = `<p class="key">Statistics, squads and schedule: <a href="https://pucknightly.com" target="_blank" rel="noopener">Puck Nightly</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, turned into ratings here. Contracts: HockeySkytte, CC0. Club logos from <a href="https://www.nhl.com/info/teams/" target="_blank" rel="noopener">NHL.com</a> belong to their respective owners. Unofficial game.</p>`,
   toast = t => {
     if (!t) return;
     const d = $('#say');
@@ -51,7 +52,7 @@ async function home() {
 function draw() {
   const t = L.t.get(P.me);
   tint(t);
-  app.innerHTML = `<div class="pick"><h1>The Last Change</h1>${A.list.length ? `<section><h2>Carry on</h2><ul class="saves">${A.list.map((c, i) => `<li><button data-open="${i}" style="--c:#${L.t.get(c.me).col[0]}"><b>${esc(L.t.get(c.me).name)}</b><small>${c.year||2026}–${(c.year||2026)+1} · ${c.summer || (c.over ? 'Season over' : Z.said(c.day))}${c.rec ? `, ${c.rec.join('–')}` : ''}</small></button><button data-bin="${i}" aria-label="Throw away ${esc(L.t.get(c.me).name)}">${A.sure === i ? 'Sure?' : 'Bin'}</button>${H.give ? `<button data-copy="${i}" aria-label="Save a copy of ${esc(L.t.get(c.me).name)} to your files">Copy</button>` : ''}</li>`).join('')}</ul></section>` : ''}<section><h2>${A.list.length ? 'Start another' : 'Whose bench?'}</h2>${clubs([])}<p class="chosen"><b>${esc(t.name)}</b> ${t.rec.join('–')} on 29 December</p><div class="seg" role="group" aria-label="When to start">${[['now', 'Take over today'], ['open', 'From opening night']].map(([k, n]) => `<button data-from="${k}" aria-pressed="${P.from === k}">${n}</button>`).join('')}</div><p class="key">${P.from === 'now' ? 'The real table, results and injuries as of 29 December 2026, and the rest of the season to play.' : 'Back to 29 September with nothing on the board. Same squads as now, everybody fit.'}</p><button class="go" data-begin>Get behind the bench</button></section><div class="acts small"><button data-watch>Just watch one game</button>${H.give ? '<button data-upload>Open a saved copy</button>' : ''}</div><p class="key" id="air"></p>${credit}</div>`;
+  app.innerHTML = `<div class="pick careers"><header class="mast"><small>Ice hockey &nbsp; / &nbsp; Front office</small><h1>The Last Change</h1></header>${A.list.length ? `<section><h2>Carry on</h2><ul class="saves">${A.list.map((c, i) => `<li><button data-open="${i}" style="--c:#${L.t.get(c.me).col[0]}">${crest(c.me)}<b>${esc(L.t.get(c.me).name)}</b><small>${c.year||2026}–${(c.year||2026)+1} · ${c.summer || (c.over ? 'Season over' : Z.said(c.day))}${c.rec ? `, ${c.rec.join('–')}` : ''}</small></button><button data-bin="${i}" aria-label="Throw away ${esc(L.t.get(c.me).name)}">${A.sure === i ? 'Sure?' : 'Bin'}</button>${H.give ? `<button data-copy="${i}" aria-label="Save a copy of ${esc(L.t.get(c.me).name)} to your files">Copy</button>` : ''}</li>`).join('')}</ul></section>` : ''}<section><h2>${A.list.length ? 'Start another' : 'Whose bench?'}</h2>${clubs([])}<p class="chosen">${crest(t.id)}<b>${esc(t.name)}</b> ${t.rec.join('–')} on 29 December</p><div class="seg" role="group" aria-label="When to start">${[['now', 'Take over today'], ['open', 'From opening night']].map(([k, n]) => `<button data-from="${k}" aria-pressed="${P.from === k}">${n}</button>`).join('')}</div><p class="key">${P.from === 'now' ? 'The real table, results and injuries as of 29 December 2026, and the rest of the season to play.' : 'Back to 29 September with nothing on the board. Same squads as now, everybody fit.'}</p><button class="go" data-begin>Take the job</button></section><div class="acts small"><button data-watch>Just watch one game</button>${H.give ? '<button data-upload>Open a saved copy</button>' : ''}</div><p class="key" id="air"></p>${credit}</div>`;
   H.sign(t => $('#air') && ($('#air').textContent = t));
 }
 function exhib() {
@@ -59,10 +60,14 @@ function exhib() {
   const a = L.t.get(P.me),
     b = L.t.get(P.op);
   tint(a);
-  app.innerHTML = `<div class="pick"><h1>Who’s playing?</h1><div class="bill">${[['me', a, 'Os, at home'], ['op', b, 'Xs, visiting']].map(([k, t, n], i) => `${i ? '<span>v</span>' : ''}<button data-w="${k}" aria-pressed="${P.w === k}" style="--c:#${t.col[0]}"><small>${n}</small><b>${esc(t.name)}</b></button>`).join('')}</div>${clubs([P.me, P.op])}<button class="go" data-friendly>Drop the puck</button><div class="acts small"><button data-home>Back</button></div></div>`;
+  app.innerHTML = `<div class="pick"><h1>Who’s playing?</h1><div class="bill">${[['me', a, 'Os, at home'], ['op', b, 'Xs, visiting']].map(([k, t, n], i) => `${i ? '<span>v</span>' : ''}<button data-w="${k}" aria-pressed="${P.w === k}" style="--c:#${t.col[0]}">${crest(t.id)}<small>${n}</small><b>${esc(t.name)}</b></button>`).join('')}</div>${clubs([P.me, P.op])}<button class="go" data-friendly>Drop the puck</button><div class="acts small"><button data-home>Back</button></div></div>`;
 }
 
 // ---------- a season
+function homeDesk(){
+ if(Z.G.s?.desk)Z.G.s.desk.tab='Desk'
+ go('desk')
+}
 function go(pg = A.pg, top = true) {
   const s = Z.G.s;
   if (!s) return home();
@@ -71,7 +76,7 @@ function go(pg = A.pg, top = true) {
   A.pg = pg;
   tint(L.t.get(s.me));
   const y = scrollY;
-  app.innerHTML = `${s.gm?.summer?'<div class="acts"><button data-home>Save and close</button></div>':Q.nav(pg)}<div class="page ${pg}">${pg === 'bench' ? `<h1>Lines</h1><p class="key">Tap one magnet, then the one he’s swapping with. Lines get better the longer they stay together.</p>${Q.bench()}` : pg==='office'?office():pg==='desk'?Desk.view():(pg==='today'?Desk.strip():'')+Q[pg]()}</div>`;
+  app.innerHTML = `${s.gm?.summer?'<div class="acts"><button data-home>Save and close</button></div>':Q.nav(pg)}<div class="page ${pg}">${['league','stats','bench','tactics'].includes(pg)?`<div class="letterhead">${crest(s.me)}<span>${esc(L.t.get(s.me).name)}</span><time>${Z.said(s.day,{day:"numeric",month:"short",year:"numeric"})}</time></div>`:""}${pg === 'bench' ? `<h1>Lines</h1><p class="key">Tap one magnet, then the one he’s swapping with. Lines get better the longer they stay together.</p>${Q.bench()}` : pg==='office'?office():pg==='desk'?Desk.view():(pg==='today'?Desk.strip():'')+Q[pg]()}</div>`;
   scrollTo(0, top ? 0 : y);
 }
 /* other people's games, until it's your turn again */
@@ -122,7 +127,7 @@ async function roll(days = 0) {
   const m = Z.table().get(s.me);
   s.rec = [m.w, m.l, m.o];
   K.save(s).then(ok => ok || toast('This browser won’t keep your season. It’ll be gone when you close the page.'));
-  go('today');
+  homeDesk();
 }
 function face() {
   const s = Z.G.s,
@@ -189,6 +194,8 @@ document.addEventListener('click', async e => {
     if (k !== null) return toast(k), pane();
     return;
   }
+  if('notes' in d)return go('today')
+  if('lines' in d)return go('bench')
   if(d.desk){
    if(d.desk.split(':')[0]==='film'){
     const f=People.unpack(s.desk.runs.at(+(d.desk.split(':')[1]??-1)).film);A.pg='replay'
@@ -231,7 +238,7 @@ document.addEventListener('click', async e => {
         Z.G.s = K.read(await i.files[0].text()); O.open();
         await K.save(Z.G.s);
         Q.fresh();
-        go('today');
+        homeDesk();
       } catch {
         toast('That isn’t one of ours.');
       }
@@ -245,7 +252,7 @@ document.addEventListener('click', async e => {
     try {
       Z.G.s = await K.load(A.list[+d.open]); O.open();
       Q.fresh();
-      return go('today');
+      return homeDesk();
     } catch (x) {
       console.error(x);
       return toast('That one won’t open.');
@@ -281,7 +288,7 @@ window.__hoi = { V, P, A, Z, start, nextGoal, skip, go, ctl };
 /* the squads are for one person's use, so there's a man on the door */
 const door = () =>
   new Promise(y => {
-    app.innerHTML = '<form class="pick gate"><h1>The Last Change</h1><label for="pw">What’s the password?</label><input id="pw" autocomplete="current-password" autocapitalize="none" spellcheck="false"><button class="go">Let me in</button><p class="key" role="alert"></p></form>';
+    app.innerHTML = '<form class="pick gate"><small class="stamp">Hockey operations</small><h1>The Last<br>Change</h1><div class="playSketch" aria-hidden="true"><span>×</span><span>○</span><span>×</span><span>○</span></div><label for="pw">What’s the password?</label><input type="password" id="pw" autocomplete="current-password" autocapitalize="none" spellcheck="false"><button class="go">Let me in</button><p class="key" role="alert"></p></form>';
     const f = $('.gate');
     f.onsubmit = async e => {
       e.preventDefault();

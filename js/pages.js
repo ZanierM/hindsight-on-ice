@@ -1,3 +1,4 @@
+import {crest} from './crests.js'
 // Everything that isn't the game itself
 import { L } from './league.js';
 import * as Z from './season.js';
@@ -9,13 +10,13 @@ const T = t => L.t.get(t),
   nth = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 >> 3) ^ 1 && n % 10] || 'th'),
   short = d => Z.said(d, { weekday: 'short', day: 'numeric', month: 'short' }),
   rec = x => `${x.w}–${x.l}–${x.o}`,
-  chip = (t, x = '') => `<span class="chip" style="--c:#${T(t).col[0]};--k:#${T(t).col[1]}">${t}</span>${x}`,
+  chip = (t, x = '') => `<span class="chip" style="--c:#${T(t).col[0]};--k:#${T(t).col[1]}">${crest(t)}${t}</span>${x}`,
   who = (id, n = 'last') => `<button class="nm" data-p="${id}">${esc(P(id)[n])}</button>`,
   plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`,
   svp = a => (a[4] ? (1 - a[5] / a[4]).toFixed(3).replace(/^0/, '') : '–'),
   gaa = a => (a[7] ? ((a[5] * 3600) / a[7]).toFixed(2) : '–');
 export const nav = pg =>
-  `<nav aria-label="Pages">${[['today', 'Today'], ['desk','Desk'], ['bench', 'Lines'], ['tactics', 'Tactics'], ['league', 'League'], ['stats', 'Players'],['office','GM']].map(([k, n]) => `<button data-go="${k}" ${pg === k ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>`;
+  `<nav aria-label="Pages">${[['desk','Desk'], ['today', 'Today'], ['bench', 'Lines'], ['tactics', 'Tactics'], ['league', 'League'], ['stats', 'Players'],['office','GM']].map(([k, n]) => `<button data-go="${k}" ${pg === k ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>`;
 
 // ---------- today
 const how = t => {
@@ -47,7 +48,7 @@ export function today() {
     g = n && n.d === s.day ? n : null,
     past = Object.values(s.mine).slice(-1)[0];
   s.rec = [x.w, x.l, x.o];
-  let h = `<header class="top"><div><h1>${esc(T(me).name)}</h1><p>${s.cup ? 'Playoffs' : `${rec(x)}, ${plural(x.p, 'point')}. ${x.gp ? place(me, F) : 'Nothing on the board yet'}`}</p></div><time>${short(s.day)} · ${Z.date(s.day).getUTCFullYear()}</time></header>`;
+  let h = `<header class="top">${crest(me)}<div><h1>${esc(T(me).name)}</h1><p>${s.cup ? 'Playoffs' : `${rec(x)}, ${plural(x.p, 'point')}. ${x.gp ? place(me, F) : 'Nothing on the board yet'}`}</p></div><time>${short(s.day)} · ${Z.date(s.day).getUTCFullYear()}</time></header>`;
   if(s.gm.offers.length)h+='<div class="acts"><button data-go="office" data-calls>Trade offer from '+s.gm.offers[0].u+'</button></div>'
   if (s.over) h += done(m);
   else if (g) {
@@ -61,7 +62,7 @@ export function today() {
       mg = s.lines.g[s.auto.g ? Z.starter(me, s.lines.g, s.day) : 0],
       b2 = t => s.last?.[t]?.[0] === s.day - 1,
       heavy = [...s.lines.f.flat(), ...s.lines.d.flat()].filter(i => Z.legs(i) > 2.2);
-    h += `<section class="tonight" style="--c:#${T(o).col[0]}"><h2>${g.x ? `${Z.ROUND[s.cup.r]}, game ${g.x.g.length + 1}` : home ? 'Tonight, at home' : 'Tonight, away'}</h2><p class="opp">${esc(T(o).name)}</p><p>${g.x ? `${home ? 'At home' : 'Away'}. ${ser(g.x, me)}` : `${rec(y)}. ${y.gp ? `Last ten: ${ten(y.f)}.` : ''}`} ${how(o)}</p><dl>${pk ? `<dt>Watch</dt><dd>${who(pk.id, 'name')}, ${sline(pk.id)}</dd>` : ''}<dt>In goal</dt><dd>${og ? `${who(og, 'name')}, ${svp(Z.gline(og, s.cup && s.pg[og]))}` : ''}</dd>${hurt.length ? `<dt>Out</dt><dd>${hurt.map(p => who(p.id)).join(', ')}</dd>` : ''}<dt>Yours</dt><dd>${who(mg, 'name')} starts${s.auto.g ? '' : ', your pick'}</dd></dl>${b2(me) || b2(o) ? `<p>${b2(me) && b2(o) ? 'Both of you played last night.' : b2(me) ? 'You played last night and they didn’t.' : 'They played last night and you didn’t.'}</p>` : ''}${heavy.length ? `<p>Tired: ${heavy.slice(0, 5).map(i => who(i)).join(', ')}.</p>` : ''}<div class="acts">${s.gm.coach?'<button class="go" data-sim>Staff coaching · play game</button>':'<button class="go" data-play-it>Drop the puck</button><button data-sim>Leave it to the assistant</button>'}</div></section>`;
+    h += `<section class="tonight" style="--c:#${T(o).col[0]}"><h2>${g.x ? `${Z.ROUND[s.cup.r]}, game ${g.x.g.length + 1}` : home ? 'Tonight, at home' : 'Tonight, away'}</h2><p class="opp">${crest(o)}${esc(T(o).name)}</p><p>${g.x ? `${home ? 'At home' : 'Away'}. ${ser(g.x, me)}` : `${rec(y)}. ${y.gp ? `Last ten: ${ten(y.f)}.` : ''}`} ${how(o)}</p><dl>${pk ? `<dt>Watch</dt><dd>${who(pk.id, 'name')}, ${sline(pk.id)}</dd>` : ''}<dt>In goal</dt><dd>${og ? `${who(og, 'name')}, ${svp(Z.gline(og, s.cup && s.pg[og]))}` : ''}</dd>${hurt.length ? `<dt>Out</dt><dd>${hurt.map(p => who(p.id)).join(', ')}</dd>` : ''}<dt>Yours</dt><dd>${who(mg, 'name')} starts${s.auto.g ? '' : ', your pick'}</dd></dl>${b2(me) || b2(o) ? `<p>${b2(me) && b2(o) ? 'Both of you played last night.' : b2(me) ? 'You played last night and they didn’t.' : 'They played last night and you didn’t.'}</p>` : ''}${heavy.length ? `<p>Tired: ${heavy.slice(0, 5).map(i => who(i)).join(', ')}.</p>` : ''}<div class="acts">${s.gm.coach?'<button class="go" data-sim>Staff coaching · play game</button>':'<button class="go" data-play-it>Drop the puck</button><button data-sim>Leave it to the assistant</button>'}</div></section>`;
   } else if (s.cup) h += `<section class="tonight"><h2>${Z.alive(me) ? 'Between rounds' : s.fin && !inCup(me) ? 'You missed it' : 'You’re out'}</h2><p>${inCup(me) ? 'The rest of them carry on without you.' : 'Sixteen clubs are still playing. You have the use of the garden.'}</p><div class="acts"><button class="go" data-on>Play out the rest</button></div></section>`;
   if (past) h += last(past);
   if (s.cup) h += `<section><h2>${Z.ROUND[s.cup.r]}</h2>${series(s.cup.s[s.cup.r])}</section>`;
@@ -70,7 +71,7 @@ export function today() {
     const up = [];
     for (let d = s.day + (g ? 1 : 0); d <= Z.sched().end && up.length < 5; d++) {
       const q = Z.mineOn(d);
-      if (q) up.push(`<li><time>${short(d)}</time><span>${q.h === me ? 'v' : 'at'} ${esc(T(q.h === me ? q.a : q.h).name)}</span></li>`);
+      if (q) up.push(`<li><time>${short(d)}</time><span>${crest(q.h===me?q.a:q.h)}${q.h === me ? 'v' : 'at'} ${esc(T(q.h === me ? q.a : q.h).name)}</span></li>`);
     }
     if (up.length) h += `<section><h2>Coming up</h2><ol class="news">${up.join('')}</ol><div class="acts small"><button data-jump="7">Jump a week</button><button data-jump="30">Jump a month</button><button data-jump="999">Jump to the playoffs</button></div><p class="key">The assistant runs the bench while you’re away, with your lines and your tactics.</p></section>`;
   }
@@ -311,5 +312,5 @@ export function person(id) {
     c = G ? Z.gline(id, 1) : Z.line(id, 1),
     row = x => (G ? `${plural(x[0], 'game')}, ${x[1]}–${x[2]}–${x[3]}, ${svp(x)}, ${plural(x[6], 'shutout')}` : `${plural(x[0], 'game')}, ${plural(x[1], 'goal')}, ${plural(x[2], 'assist')}, ${x[3] > 0 ? '+' : ''}${x[3]}, ${x[0] ? clock(0, x[9] / x[0]) : '0:00'} a night`),
     sk = p.team === s.me || (s.wear[id] ?? 0) > 0;
-  return `<div class="card" style="--c:#${(T(p.team)?.col[0]||'233349')}"><header><b>${p.num || ''}</b><div><h2>${esc(p.name)}</h2><p>${{ C: 'Centre', L: 'Left wing', R: 'Right wing', D: 'Defence', G: 'Goalie' }[p.pos]}, ${esc(T(p.team)?.name||'Free agent')}</p></div></header><p>${[age && `${age}`, p.nat, `${p.hand === 'R' ? 'right' : 'left'}-handed`].filter(Boolean).join(', ')}. ${o ? `Out until ${short(o.d)}: ${o.w.toLowerCase()}.` : sk ? `Legs: ${Z.feel(id).toLowerCase()}.` : ''}</p><p><b>This season</b> ${row(a)}.</p>${c[0] ? `<p><b>Playoffs</b> ${row(c)}.</p>` : ''}<div class="bars">${[['ov', 'Overall'], ...(G ? [['sv', 'Stopping them']] : RT)].map(([k, n]) => `<span>${n}</span><i><em style="width:${p[k]}%"></em></i><b>${p[k]}</b>`).join('')}</div><p class="key">50 is an ordinary NHL regular. ${p.sim?'Simulated player. Ratings change each summer.':'Based on the supplied stats, ice time and wages, then adjusted each summer.'}</p><button class="go" data-shut>Close</button></div>`;
+  return `<div class="card" style="--c:#${(T(p.team)?.col[0]||'233349')}"><header>${crest(p.team)}<b>${p.num || ''}</b><div><h2>${esc(p.name)}</h2><p>${{ C: 'Centre', L: 'Left wing', R: 'Right wing', D: 'Defence', G: 'Goalie' }[p.pos]}, ${esc(T(p.team)?.name||'Free agent')}</p></div></header><p>${[age && `${age}`, p.nat, `${p.hand === 'R' ? 'right' : 'left'}-handed`].filter(Boolean).join(', ')}. ${o ? `Out until ${short(o.d)}: ${o.w.toLowerCase()}.` : sk ? `Legs: ${Z.feel(id).toLowerCase()}.` : ''}</p><p><b>This season</b> ${row(a)}.</p>${c[0] ? `<p><b>Playoffs</b> ${row(c)}.</p>` : ''}<div class="bars">${[['ov', 'Overall'], ...(G ? [['sv', 'Stopping them']] : RT)].map(([k, n]) => `<span>${n}</span><i><em style="width:${p[k]}%"></em></i><b>${p[k]}</b>`).join('')}</div><p class="key">50 is an ordinary NHL regular. ${p.sim?'Simulated player. Ratings change each summer.':'Based on the supplied stats, ice time and wages, then adjusted each summer.'}</p><button class="go" data-shut>Close</button></div>`;
 }

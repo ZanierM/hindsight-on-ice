@@ -1,3 +1,5 @@
+import {L} from './league.js'
+import {crest} from './crests.js'
 import * as Z from './season.js'
 import * as O from './office.js'
 import * as H from './people.js'
@@ -64,14 +66,27 @@ function rivals(){
  const entries=Object.entries(H.people().rivals).sort((a,b)=>b[1].games-a[1].games)
  return `<article><h2>Behind the other bench</h2>${entries.map(([t,v])=>`<details><summary>${t} · ${H.coach(t)} · ${H.word(v.respect)}</summary><p>Won ${v.wins} of ${v.games} against them. ${H.read(t).note} ${v.respect< -45?'They’re finishing every check.':''}</p>${v.quote?`<p>Your last comment · “${esc(v.quote)}”</p>`:''}</details>`).join('')||'Nobody has seen you coach yet.'}</article>`
 }
+function gameCard(){
+ const s=S(),g=Z.next(),t=s.me,tab=Z.table()
+ const team=id=>{
+  const x=tab.get(id)
+  return `<div class="ticketTeam">${crest(id)}<strong>${esc(L.t.get(id).name)}</strong><small>${x.w}–${x.l}–${x.o}</small></div>`
+ }
+ if(!g)return `<article class="fixture"><h2>${s.over?s.over+' lift the Cup':Z.alive(t)?'Between rounds':'Out of the playoffs'}</h2>
+ ${s.over?b('tab:Board','Read the board’s verdict')+'<button data-go="office">Summer business</button>':'<button data-on>Continue the playoffs</button>'}<button data-notes>Season summary</button></article>`
+ const ready=g.d===s.day
+ return `<article class="fixture"><div class="ticketDate">${s.cup?Z.ROUND[s.cup.r]+' · Game '+(g.x.g.length+1):'Regular season'} · ${Z.said(g.d)}</div>
+ <div class="ticketTeams">${team(g.a)}<span>AT</span>${team(g.h)}</div>
+ <div class="ticketAct">${ready?`<button class="faceoff" ${M().coach?'data-sim':'data-play-it'}>${M().coach?'Let Pat coach':'Drop the puck'}</button>${M().coach?'':'<button data-sim>Let Pat coach</button>'}`:'<button data-on>Next game</button>'}<button data-notes>Match notes</button></div></article>`
+}
 function desk(){
  const s=S(),d=H.book(),tips=H.advice(),last=d.paper[0]
- return `<div class="papers"><article class="note"><small>${Z.said(s.day)}</small><h2>Pat’s list</h2><ul>${[...H.patList(),...d.promises.filter(p=>!p.result).map(p=>p.name+' · '+(2-p.played)+' more in the top two units.')].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><em>Pat</em><button data-go="bench">Check the lines</button></article>
+ return `${last?`<button class="lastEdition" data-desk="tab:Paper">Last game &nbsp; <b>${s.me} ${last.a}–${last.b} ${last.u}</b> · ${last.end} &nbsp; Read the paper →</button>`:''}${gameCard()}${!s.cup?'<div class="skipLine"><button data-jump="7">Jump a week</button><button data-jump="30">Jump a month</button><button data-jump="999">To the playoffs</button></div>':''}<div class="papers"><article class="note"><small>${Z.said(s.day)}</small><h2>Pat’s list</h2><ul>${[...H.patList(),...d.promises.filter(p=>!p.result).map(p=>p.name+' · '+(2-p.played)+' more in the top two units.')].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><em>Pat</em><button data-lines>Check the lines</button></article>
  <div><article class="print"><h2>The Evening Ice</h2><h3>${last?last.headline:'Opening edition'}</h3>${last?b('tab:Paper',s.me+' '+last.a+'–'+last.b+' '+last.u):esc(H.brief(s.me))}</article>
  <article><h2>Sheila’s tray · ${unread()}</h2>${d.mail.slice(0,3).map(m=>b('open:'+m.id,m.title)).join('')}</article></div></div>
- <article><h2>Down the corridor</h2><p>One conversation per day. Replies go to your tray.</p>${H.staff.map((name,i)=>b('staff:'+i,name+' · '+['bench','analysis','scouting','treatment','contracts'][i]+' · '+H.staffWord(i))).join('')}${d.chat===s.day?'<p>Reply waiting in Letters.</p>':''}</article>`
+ <article><h2>Down the corridor</h2><p>One conversation per day. Replies go to your tray.</p>${H.staff.map((name,i)=>b('staff:'+i,name+' · '+['bench','analysis','scouting','treatment','contracts'][i]+' · '+H.staffWord(i))).join('')}${d.chat===s.day?'<p>Reply waiting in Letters.</p>':''}</article><div class="filing"><button data-home>Other careers &amp; saved copies</button></div>`
 }
 export function view(){
  const tab=H.book().tab
- return `<header><small>${S().me} / ${M().year}–${M().year+1}</small><h1>${tab==='Desk'?'The office':tab}</h1></header><div class="tabs4">${tabs.map(k=>`<button aria-pressed="${tab===k}" data-desk="tab:${k}">${k}${k==='Letters'?' · '+unread():''}</button>`).join('')}</div>${({Desk:desk,Letters:letters,Room:room,Paper:paper,Nish:nish,Board:board,Rivals:rivals})[tab]()}`
+ return `<header>${crest(S().me)}<small>${esc(L.t.get(S().me).name)} / ${M().year}–${M().year+1}</small><h1>${tab==='Desk'?'The office':tab}</h1></header><div class="tabs4">${tabs.map(k=>`<button aria-pressed="${tab===k}" data-desk="tab:${k}">${k}${k==='Letters'?' · '+unread():''}</button>`).join('')}</div>${({Desk:desk,Letters:letters,Room:room,Paper:paper,Nish:nish,Board:board,Rivals:rivals})[tab]()}`
 }
